@@ -1,0 +1,20 @@
+node_modules/
+dist/
+data/
+coverage/
+.env*
+*.log
+*.tsbuildinfo
+.vite/
+
+# Temporary acceptance and browser checks
+/tmp/
+/temp/
+/.tmp/
+/.tmp-*/
+/.qa/
+/.qa-*/
+/RelayDesk-qa-*/
+/RelayDesk-browser-*/
+/playwright-report/
+/test-results/
