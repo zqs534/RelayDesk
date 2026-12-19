@@ -8,12 +8,31 @@ import type {
   BackupBundle,
 } from "./core/types";
 import type { DiffLine } from "./core/diff";
+import { isTauri, invoke } from "@tauri-apps/api/core";
+import { diffLines } from "./core/diff";
+
+export const desktop = isTauri();
+export const dataDirectory = () => invoke<string>("data_directory");
+export const openDataDirectory = () => invoke<void>("open_data_directory");
 
 async function request<T>(
   path: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
+  if (desktop) {
+    try {
+      // Keep JSON escapes intact, including a UTF-16 unit cut by summary.slice().
+      const json = await invoke<string>("request", {
+        path,
+        method,
+        body: JSON.stringify(body ?? null),
+      });
+      return JSON.parse(json) as T;
+    } catch (error) {
+      throw new Error(String(error));
+    }
+  }
   const response = await fetch("/api/" + path, {
     method,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
@@ -45,9 +64,13 @@ export const api = {
     request<ReportDetail>("reports", "POST", input),
   removeReport: (id: string) => request("reports/" + id, "DELETE"),
   compare: (left: string, right: string) =>
-    request<DiffLine[]>(
-      "reports/compare?" + new URLSearchParams({ left, right }),
-    ),
+    desktop
+      ? request<[string, string]>(
+          "reports/compare?" + new URLSearchParams({ left, right }),
+        ).then(([a, b]) => diffLines(a, b))
+      : request<DiffLine[]>(
+          "reports/compare?" + new URLSearchParams({ left, right }),
+        ),
   export: () => request<BackupBundle>("backup/export"),
   restore: (bundle: BackupBundle) => request("backup/import", "POST", bundle),
 };

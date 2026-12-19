@@ -12,7 +12,13 @@ import {
   FileJson2,
   ShieldAlert,
 } from "lucide-react";
-import { api, readLocal } from "../api";
+import {
+  api,
+  readLocal,
+  desktop,
+  dataDirectory,
+  openDataDirectory,
+} from "../api";
 import {
   Heading,
   ScopeBadge,
@@ -491,6 +497,13 @@ export function Rules() {
 
 export function Backup() {
   const { projects, templates, rules, reload, run, notify, busy } = useDesk();
+  const [directory, setDirectory] = useState("");
+  useEffect(() => {
+    if (desktop)
+      dataDirectory()
+        .then(setDirectory)
+        .catch((e) => notify(String(e), "error"));
+  }, [notify]);
   const [dragging, setDragging] = useState(false);
   const [pending, setPending] = useState<{
     fileName: string;
@@ -524,11 +537,41 @@ export function Backup() {
     <>
       <Heading
         title="备份与恢复"
-        badge={<ScopeBadge tone="global" label="全局数据 · 全量导出与覆盖恢复" />}
+        badge={
+          <ScopeBadge tone="global" label="全局数据 · 全量导出与覆盖恢复" />
+        }
         description="导出包含所有项目、模板、术语规则与报告正文的完整 JSON 备份，或从本地备份恢复。"
       />
 
       <div className="settings-stack">
+        {desktop && (
+          <section className="panel overflow-hidden">
+            <div className="panel-bar">
+              <h2>
+                <Folder />
+                当前数据目录
+              </h2>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={!directory || busy}
+                onClick={() =>
+                  run(async () => {
+                    await openDataDirectory();
+                  })
+                }
+              >
+                <Folder />
+                打开数据文件夹
+              </button>
+            </div>
+            <div className="settings-card-body">
+              <code className="break-all select-text text-sm">
+                {directory || "正在读取…"}
+              </code>
+            </div>
+          </section>
+        )}
         {/* Export Card */}
         <section className="panel overflow-hidden">
           <div className="panel-bar">

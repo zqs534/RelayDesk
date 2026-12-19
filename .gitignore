@@ -18,3 +18,9 @@ coverage/
 /RelayDesk-browser-*/
 /playwright-report/
 /test-results/
+
+# Tauri generated files
+/src-tauri/target/
+/src-tauri/gen/
+/src-tauri/.tauri/
+/target/

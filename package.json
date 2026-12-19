@@ -1,6 +1,6 @@
 {
   "name": "relaydesk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -8,17 +8,22 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web \"npm run server\" \"vite\"",
+    "desktop:web": "vite --host 127.0.0.1 --port 1420 --strictPort",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
     "server": "tsx server/index.ts",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run"
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "lucide-react": "^0.545.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "lucide-react": "^0.545.0",
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^22.15.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
@@ -26,11 +31,11 @@
     "autoprefixer": "^10.4.0",
     "concurrently": "^9.2.0",
     "postcss": "^8.5.0",
+    "prettier": "^3.6.0",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.20.0",
     "typescript": "~5.9.3",
     "vite": "^7.1.0",
-    "vitest": "^4.0.0",
-    "prettier": "^3.6.0"
+    "vitest": "^4.0.0"
   }
 }

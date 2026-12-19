@@ -4,6 +4,7 @@ import { port } from "./server/config";
 
 const local = {
   host: "127.0.0.1",
+  watch: { ignored: ["**/src-tauri/**", "**/data/**"] },
   proxy: { "/api": { target: "http://127.0.0.1:" + port, changeOrigin: true } },
   fs: {
     deny: [
